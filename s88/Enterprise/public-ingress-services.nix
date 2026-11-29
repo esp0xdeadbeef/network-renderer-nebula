@@ -41,7 +41,9 @@ let
         (map
           relationTargetServiceName
           (builtins.filter
-            (relation: (relation.action or null) == "allow" && isWanExternal (relation.from or { }))
+            (relation:
+              ((relation.action or null) == "allow" || (relation.action or null) == "accept")
+              && isWanExternal (relation.from or { }))
             (site.relations or ((site.communicationContract or { }).allowedRelations or [ ]))))
     );
   serviceByName =
