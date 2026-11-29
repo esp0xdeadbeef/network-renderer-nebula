@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# GAMP-ID: RTM-GUARD-NEBULA-FS-460-HDS-010-SDS-010-SMS-010-REGRESSION-MD-RESOLVED-STATES-001
 set -euo pipefail
 
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
