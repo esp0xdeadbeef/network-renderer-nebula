@@ -42,9 +42,44 @@ let
         )
     );
 
+  # Node ownership is a target fact, not a site fact. Overlay membership is
+  # overlay-global: a member may belong to another site and appear in this site's
+  # overlay only as a peer. A site that has one target on this host does not make
+  # every member of that site local, so select the node names this host's
+  # runtime targets place here and leave peer members to the peer configuration.
+  ownedNodeKeys =
+    lib.unique (
+      lib.concatLists (
+        lib.mapAttrsToList
+          (enterpriseName: enterpriseSites:
+            lib.concatLists (
+              lib.mapAttrsToList
+                (siteName: siteData:
+                  lib.mapAttrsToList
+                    (_targetName: target:
+                      let
+                        logicalNode = target.logicalNode or { };
+                      in
+                      if
+                        ((target.placement or { }).host or null) == hostName
+                        && builtins.isString (logicalNode.name or null)
+                      then
+                        "${enterpriseName}::${siteName}::${logicalNode.name}"
+                      else
+                        null
+                    )
+                    (attrsOrEmpty (siteData.runtimeTargets or null))
+                )
+                (attrsOrEmpty enterpriseSites)
+            )
+          )
+          (attrsOrEmpty cpmData)
+      )
+    );
+
   isSelectedRuntimeNode =
-    _nodeName: node:
-    builtins.elem "${node.enterpriseName or null}::${node.siteName or null}" selectedSiteKeys;
+    nodeName: node:
+    builtins.elem "${node.enterpriseName or null}::${node.siteName or null}::${nodeName}" ownedNodeKeys;
 in
 nebulaRuntimePlan
   // {
