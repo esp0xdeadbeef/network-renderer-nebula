@@ -158,7 +158,12 @@ in
       ExecStart = lib.mkIf hasDynamicRuntimeConfig (
         lib.mkForce "${pkgs.nebula}/bin/nebula -config ${runtimeConfigPath}"
       );
-      RuntimeDirectory = lib.mkIf hasDynamicRuntimeConfig "nebula-runtime";
+      # A LIST so the merge keeps the network service's own
+      # `RuntimeDirectory = "nebula/<network>"` (set by nixos/modules/
+      # services/networking/nebula.nix) and adds this renderer's dynamic
+      # config directory. A scalar here replaces that definition and the
+      # module reports a conflicting definition.
+      RuntimeDirectory = lib.mkIf hasDynamicRuntimeConfig [ "nebula-runtime" ];
       ReadWritePaths = lib.mkIf hasDynamicRuntimeConfig [ "/run/nebula-runtime" ];
       User = lib.mkForce "root";
       Group = lib.mkForce "root";
